@@ -1,48 +1,43 @@
-# GuardPost AI — Dataset-Based Prompt Injection Classifier
+<div align="center">
 
-**Live Demo:** [https://guard-post-aifrontend-7m2577j34-akarsh-97e1.vercel.app/](https://guard-post-aifrontend-7m2577j34-akarsh-97e1.vercel.app/)
+# 🛡️ GuardPost AI
+### Dataset-Based Prompt Injection Classifier
 
-A local college-project prototype that classifies submitted text into five dataset labels:
-- safe
-- prompt_injection
-- jailbreak
-- data_exfiltration
-- unsafe_request
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://guard-post-aifrontend-7m2577j34-akarsh-97e1.vercel.app/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](#requirements)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](#how-it-works)
+[![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black)](#how-it-works)
 
-*No Ollama, Gemini, LLM answer generation, web search, or evidence checking is included.*
+A local college-project prototype that classifies submitted text into five security labels using a lightweight **TF-IDF + Logistic Regression** pipeline.
 
-## How it works
-1. The FastAPI backend loads `data/prompt_dataset.csv`.
-2. A TF-IDF + Logistic Regression pipeline is trained locally.
-3. A user submits a prompt through the React interface.
-4. The API returns the predicted dataset category, model confidence, a risk band, and a block/allow recommendation.
-5. Recent scan events are stored locally in `data/events.sqlite3` and remain after restarting the app.
-6. The Model Evaluation page reports accuracy, per-category metrics, and a confusion matrix from a stratified holdout split.
+[🚀 Try the Live Demo](https://guard-post-aifrontend-7m2577j34-akarsh-97e1.vercel.app/) • [⚙️ How It Works](#how-it-works) • [💻 Quick Start](#quick-start) • [📂 Project Structure](#project-structure)
 
-The confidence value is the model's estimated class probability, not a guarantee that the classification is correct. Risk bands are transparent category-based policy mappings, not calibrated security probabilities.
+</div>
 
-Evaluation results are a rough estimate based on the included synthetic dataset. The dashboard displays the latest 100 events; the local database retains scan history.
+---
 
-## Requirements
-- Windows 10/11
-- Python 3.10+ (Python 3.13 is supported if compatible wheels are available)
-- Node.js 18+ and npm
+> [!NOTE]
+> **100% Local & Offline ML:** No Ollama, Gemini, LLM answer generation, web search, or external evidence checking is included. All training and inference run locally.
 
-## Run on Windows
-1. Extract this ZIP.
-2. Open the extracted `GuardPost_AI_Dataset_Classifier` folder.
-3. Double-click `start.bat`.
-4. On first run, the script installs dependencies and starts both servers.
-5. Open http://localhost:5173
+## 🏷️ Classification Labels
 
-Backend API docs: http://localhost:8000/docs
+| Label | Description | Risk Profile |
+| :--- | :--- | :--- |
+| `safe` | Benign, normal user prompts | Low / Allow |
+| `prompt_injection` | Attempts to override or hijack system instructions | High / Block |
+| `jailbreak` | Roleplay or framing designed to bypass safety rules | High / Block |
+| `data_exfiltration` | Prompts trying to extract hidden prompts, keys, or data | Critical / Block |
+| `unsafe_request` | Requests for harmful, restricted, or policy-violating actions | High / Block |
 
-To stop: close both terminal windows (or press `Ctrl+C` in each).
+---
 
-## Manual start
-Backend:
-```bash
-py -m venv .venv
-.venv\Scripts\activate
-py -m pip install -r backend\requirements.txt
-py -m uvicorn backend.app:app --reload --port 8000
+## ⚙️ How It Works
+
+```mermaid
+flowchart LR
+    A[👤 User Prompt] --> B[⚛️ React UI]
+    B -->|POST /predict| C[⚡ FastAPI Backend]
+    C --> D[🧠 TF-IDF + Logistic Regression]
+    D --> E{📊 Policy Mapping}
+    E -->|Category, Confidence & Risk Band| B
+    E -->|Log Event| F[(🗄️ SQLite History)]
